@@ -55,6 +55,17 @@ app.get("/products", async (req,res)=>{
   }
 });
 
+/* SEARCH PRODUCT BY NAME OR CATEGORY */
+
+app.get("/products/search", async (req,res)=>{ 
+    try{ const {name, category} = req.query; 
+    const products = await Product.find({
+         $or:[ {productName: name},
+             {category: category} 
+            ] 
+        });
+     res.json(products); }catch(err){ res.status(500).json({error:err.message}); } });
+
 /* GET PRODUCT BY ID */
 
 app.get("/products/:id", async (req,res)=>{
@@ -106,27 +117,6 @@ app.delete("/products/:id", async (req,res)=>{
     }
 
     res.json({message:"Product deleted successfully"});
-
-  }catch(err){
-    res.status(500).json({error:err.message});
-  }
-});
-
-/* SEARCH PRODUCT BY NAME OR CATEGORY */
-
-app.get("/search", async (req,res)=>{
-  try{
-
-    const {name, category} = req.query;
-
-    const products = await Product.find({
-      $or:[
-        {productName: name},
-        {category: category}
-      ]
-    });
-
-    res.json(products);
 
   }catch(err){
     res.status(500).json({error:err.message});
